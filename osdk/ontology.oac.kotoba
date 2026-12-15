@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4630
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.fbtwholesaleprovision.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4630")
+  (:iri-base "https://itonami.cloud/ns/fbt-wholesale-provision#")
+
+  (class :fbt-wholesale-provision/ProvisionOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:fbt-wholesale-provision/DomainGovernedArtifact])
+    (:primary-key :fbt-wholesale-provision/entityId)
+    (:required [:fbt-wholesale-provision/entityId :fbt-wholesale-provision/orderReference :fbt-wholesale-provision/consignmentCategory :fbt-wholesale-provision/requestedQuantity :fbt-wholesale-provision/requestedDeliveryDate :fbt-wholesale-provision/orderStatus])
+    (:invariant "An order must transition through intake -> verified -> dispatched -> settled in strict sequence; no backward transitions are permitted.")
+    (:meaning "governor"))
+
+  (class :fbt-wholesale-provision/RegulatoryVerification
+    (:extends [:kotoba/Resource])
+    (:implements [:fbt-wholesale-provision/DomainGovernedArtifact])
+    (:primary-key :fbt-wholesale-provision/entityId)
+    (:required [:fbt-wholesale-provision/entityId :fbt-wholesale-provision/verificationId :fbt-wholesale-provision/jurisdictionCode :fbt-wholesale-provision/foodSafetyCleared :fbt-wholesale-provision/alcoholExciseCleared :fbt-wholesale-provision/tobaccoExciseCleared :fbt-wholesale-provision/sanctionsCleared])
+    (:invariant "A provision order cannot be dispatched unless all applicable regulatory verification booleans (foodSafetyCleared, alcoholExciseCleared, toba")
+    (:meaning "invariant"))
+
+  (class :fbt-wholesale-provision/DeliveryDispatch
+    (:extends [:kotoba/Resource])
+    (:implements [:fbt-wholesale-provision/DomainGovernedArtifact])
+    (:primary-key :fbt-wholesale-provision/entityId)
+    (:required [:fbt-wholesale-provision/entityId :fbt-wholesale-provision/dispatchId :fbt-wholesale-provision/carrierName :fbt-wholesale-provision/dispatchedAt :fbt-wholesale-provision/estimatedArrival :fbt-wholesale-provision/dispatchStatus])
+    (:invariant "A counterparty with a diligenceScore below 0.3 or an expired certificationExpiry must be blocked from new order intake until re-verified.")
+    (:meaning "invariant"))
+
+  (class :fbt-wholesale-provision/InvoiceSettlement
+    (:extends [:kotoba/Resource])
+    (:implements [:fbt-wholesale-provision/DomainGovernedArtifact])
+    (:primary-key :fbt-wholesale-provision/entityId)
+    (:required [:fbt-wholesale-provision/entityId :fbt-wholesale-provision/invoiceNumber :fbt-wholesale-provision/totalAmount :fbt-wholesale-provision/settlementCurrency :fbt-wholesale-provision/settledAt :fbt-wholesale-provision/paymentStatus])
+    (:invariant "When quantityOnHand falls below reorderPoint for any SKU, a restock-inventory action must be raised before the next dispatch can source that")
+    (:meaning "invariant"))
+
+  (class :fbt-wholesale-provision/CounterpartyRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:fbt-wholesale-provision/DomainGovernedArtifact])
+    (:primary-key :fbt-wholesale-provision/entityId)
+    (:required [:fbt-wholesale-provision/entityId :fbt-wholesale-provision/counterpartyId :fbt-wholesale-provision/legalEntityName :fbt-wholesale-provision/jurisdiction :fbt-wholesale-provision/diligenceScore :fbt-wholesale-provision/certificationExpiry :fbt-wholesale-provision/active])
+    (:invariant "The settlementCurrency on an InvoiceSettlement must match the currency declared on the originating ProvisionOrder; mismatches require explic")
+    (:meaning "invariant"))
+
+  (class :fbt-wholesale-provision/WarehouseInventory
+    (:extends [:kotoba/Resource])
+    (:implements [:fbt-wholesale-provision/DomainGovernedArtifact])
+    (:primary-key :fbt-wholesale-provision/entityId)
+    (:required [:fbt-wholesale-provision/entityId :fbt-wholesale-provision/skuCode :fbt-wholesale-provision/productCategory :fbt-wholesale-provision/quantityOnHand :fbt-wholesale-provision/reorderPoint :fbt-wholesale-provision/lastRestockedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An inventory record tracking stock levels for a specific food, beverage or tobacco SKU."))
+
+  (relation :fbt-wholesale-provision/orderHasVerification
+    (:from :fbt-wholesale-provision/ProvisionOrder)
+    (:to :fbt-wholesale-provision/RegulatoryVerification)
+    (:foreign-key :fbt-wholesale-provision/entityId))
+
+  (relation :fbt-wholesale-provision/orderHasDispatch
+    (:from :fbt-wholesale-provision/ProvisionOrder)
+    (:to :fbt-wholesale-provision/DeliveryDispatch)
+    (:foreign-key :fbt-wholesale-provision/entityId))
+
+  (relation :fbt-wholesale-provision/orderHasSettlement
+    (:from :fbt-wholesale-provision/ProvisionOrder)
+    (:to :fbt-wholesale-provision/InvoiceSettlement)
+    (:foreign-key :fbt-wholesale-provision/entityId))
+
+  (relation :fbt-wholesale-provision/counterpartyPlacesOrder
+    (:from :fbt-wholesale-provision/CounterpartyRegistry)
+    (:to :fbt-wholesale-provision/ProvisionOrder)
+    (:foreign-key :fbt-wholesale-provision/entityId))
+
+  (relation :fbt-wholesale-provision/inventoryFeedsDispatch
+    (:from :fbt-wholesale-provision/WarehouseInventory)
+    (:to :fbt-wholesale-provision/DeliveryDispatch)
+    (:foreign-key :fbt-wholesale-provision/entityId))
+
+  (action :fbt-wholesale-provision/intake-provision-order
+    (:target :fbt-wholesale-provision/ProvisionOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new provision order record from an incoming buyer request, validating required fields and setting initial status to intake."))
+
+  (action :fbt-wholesale-provision/run-regulatory-verification
+    (:target :fbt-wholesale-provision/RegulatoryVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a per-jurisdiction verification run covering food-safety, alcohol-excise, tobacco-excise and sanctions checks for a provision order."))
+
+  (action :fbt-wholesale-provision/dispatch-delivery
+    (:target :fbt-wholesale-provision/DeliveryDispatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a dispatch record and assigns a carrier once regulatory verification has been cleared for an order."))
+
+  (action :fbt-wholesale-provision/settle-invoice
+    (:target :fbt-wholesale-provision/InvoiceSettlement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generates and records an invoice settlement for a dispatched order, updating payment status."))
+
+  (action :fbt-wholesale-provision/register-counterparty
+    (:target :fbt-wholesale-provision/CounterpartyRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new counterparty entity and triggers initial diligence scoring and certification capture."))
+
+  (action :fbt-wholesale-provision/restock-inventory
+    (:target :fbt-wholesale-provision/WarehouseInventory)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates warehouse inventory levels after a restock event, recording the new quantity and timestamp."))
+
+)
