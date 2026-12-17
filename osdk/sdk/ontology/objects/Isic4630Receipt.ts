@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProvisionOrder } from './ProvisionOrder.js';
+import type { Isic4630SchemeEntry } from './Isic4630SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegulatoryVerification {
+export namespace Isic4630Receipt {
   export type PropertyKeys =
-    | 'alcoholExciseCleared'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'foodSafetyCleared'
     | 'governanceStatus'
-    | 'jurisdictionCode'
-    | 'sanctionsCleared'
-    | 'tobaccoExciseCleared'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationId';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly order: $SingleLinkAccessor<ProvisionOrder>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic4630SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AlcoholExciseCleared'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly alcoholExciseCleared: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,21 +58,9 @@ export namespace RegulatoryVerification {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FoodSafetyCleared'
-     */
-    readonly foodSafetyCleared: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -81,21 +70,39 @@ export namespace RegulatoryVerification {
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SanctionsCleared'
+     *   display name: 'ReceiptId'
      */
-    readonly sanctionsCleared: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'TobaccoExciseCleared'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tobaccoExciseCleared: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,41 +118,41 @@ export namespace RegulatoryVerification {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationId'
+     *   display name: 'VerifiedAt'
      */
-    readonly verificationId: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegulatoryVerification, RegulatoryVerification.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic4630Receipt, Isic4630Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryVerification.Props = keyof RegulatoryVerification.Props,
-  > = $Osdk.Instance<RegulatoryVerification, OPTIONS, K>;
+    K extends keyof Isic4630Receipt.Props = keyof Isic4630Receipt.Props,
+  > = $Osdk.Instance<Isic4630Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryVerification.Props = keyof RegulatoryVerification.Props,
+    K extends keyof Isic4630Receipt.Props = keyof Isic4630Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegulatoryVerification extends $ObjectTypeDefinition {
+export interface Isic4630Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegulatoryVerification';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic4630Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegulatoryVerification.ObjectSet;
-    props: RegulatoryVerification.Props;
-    linksType: RegulatoryVerification.Links;
-    strictProps: RegulatoryVerification.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RegulatoryVerification';
-    description: 'Per-jurisdiction verification record covering counterparty-diligence, food-safety, alcohol-excise, tobacco-excise and sanctions checks.';
-    displayName: 'Regulatory Verification';
+    objectSet: Isic4630Receipt.ObjectSet;
+    props: Isic4630Receipt.Props;
+    linksType: Isic4630Receipt.Links;
+    strictProps: Isic4630Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic4630Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-4630.';
+    displayName: 'ISIC-4630 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +160,24 @@ export interface RegulatoryVerification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      order: $ObjectMetadata.Link<ProvisionOrder, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic4630SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AlcoholExciseCleared'
+       *   display name: 'CanonicalTargetId'
        */
-      alcoholExciseCleared: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,21 +193,9 @@ export interface RegulatoryVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FoodSafetyCleared'
-       */
-      foodSafetyCleared: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,21 +205,39 @@ export interface RegulatoryVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionCode'
+       *   display name: 'OntologyVerificationState'
        */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SanctionsCleared'
+       *   display name: 'ReceiptId'
        */
-      sanctionsCleared: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TobaccoExciseCleared'
+       *   display name: 'RepositoryAnchorId'
        */
-      tobaccoExciseCleared: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,25 +253,25 @@ export interface RegulatoryVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationId'
+       *   display name: 'VerifiedAt'
        */
-      verificationId: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RegulatoryVerification';
+    rid: 'ri.Isic4630Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegulatoryVerification = {
+export const Isic4630Receipt = {
   type: 'object',
-  apiName: 'RegulatoryVerification',
+  apiName: 'Isic4630Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegulatoryVerification',
+    rid: 'ri.Isic4630Receipt',
   },
-} satisfies RegulatoryVerification & { internalDoNotUseMetadata: { rid: string } } as RegulatoryVerification;
+} satisfies Isic4630Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic4630Receipt;
